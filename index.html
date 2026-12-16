@@ -28,33 +28,51 @@ nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px
   nav { grid-template-columns: 1fr; gap: 14px; }
   .tile { min-height: 145px; padding: 22px; gap: 24px; }
 }
-@media (prefers-reduced-motion: reduce) { .live { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .live { transition: none; }
+}
 </style>
 </head>
 <body>
 <header><p>Natasha Paus</p></header>
+
 <main>
-<h1>Diverse</h1>
-<p class="intro">Verktøy og ressurser til skolehverdagen.</p>
-<nav aria-label="Verktøy og sider">
-<a class="tile live" href="./Provekalender%20%281%29.html">
-<span><span class="title">Prøvekalender</span><span class="description">Hold oversikt over timeplan, prøver og innleveringer.</span></span>
-<span class="destination">Åpne kalenderen <span aria-hidden="true">↗</span></span>
-</a>
-<!-- Bytt ut en deaktivert knapp med en lenke når den nye siden er klar. -->
-<button class="tile placeholder" type="button" disabled>
-<span><span class="title">Kommende side</span><span class="description">En ny ressurs kommer her.</span></span>
-<span class="destination">Kommer snart</span>
-</button>
-<button class="tile placeholder" type="button" disabled>
-<span><span class="title">Kommende side</span><span class="description">En ny ressurs kommer her.</span></span>
-<span class="destination">Kommer snart</span>
-</button>
-<button class="tile placeholder" type="button" disabled>
-<span><span class="title">Kommende side</span><span class="description">En ny ressurs kommer her.</span></span>
-<span class="destination">Kommer snart</span>
-</button>
-</nav>
+  <h1>Diverse</h1>
+  <p class="intro">Verktøy og ressurser til skolehverdagen.</p>
+
+  <nav aria-label="Verktøy og sider">
+    <a class="tile live" href="./Provekalender%20%281%29.html">
+      <span>
+        <span class="title">Prøvekalender</span>
+        <span class="description">Hold oversikt over timeplan, prøver og innleveringer.</span>
+      </span>
+      <span class="destination">Åpne kalenderen <span aria-hidden="true">↗</span></span>
+    </a>
+
+    <a class="tile live" href="./FY1-Jeapordy.html">
+      <span>
+        <span class="title">Jeopardy i Fysikk 1</span>
+        <span class="description">Øv på bevegelse, krefter, mekanisk energi og bevegelsesmengde.</span>
+      </span>
+      <span class="destination">Åpne fysikkquizen <span aria-hidden="true">↗</span></span>
+    </a>
+
+    <a class="tile live" href="./2P-Jeapordy.html">
+      <span>
+        <span class="title">Jeopardy i Matematikk 2P</span>
+        <span class="description">Øv på prosent, statistikk, likninger, ulikheter, grafer og modeller.</span>
+      </span>
+      <span class="destination">Åpne mattequizen <span aria-hidden="true">↗</span></span>
+    </a>
+
+    <button class="tile placeholder" type="button" disabled>
+      <span>
+        <span class="title">Kommende side</span>
+        <span class="description">En ny ressurs kommer her.</span>
+      </span>
+      <span class="destination">Kommer snart</span>
+    </button>
+  </nav>
 </main>
 </body>
 </html>
