@@ -4,14 +4,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Matematikk 2P &#8211; poengquiz</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101d25;color:#f1f6f5;font:1rem/1.5 system-ui,sans-serif}main{max-width:62rem;margin:auto;padding:clamp(.8rem,4vw,3rem)}header{border-bottom:1px solid #49616b;padding-bottom:1rem}h1{font-size:clamp(2.5rem,8vw,4.5rem);letter-spacing:-.055em;line-height:1.05;margin:.25rem 0 .7rem}p{margin:.35rem 0}.label{color:#cbefaa;font-weight:750;letter-spacing:.08em;text-transform:uppercase;font-size:.82rem}.toolbar,.actions{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap}.toolbar{justify-content:space-between;margin:1.1rem 0}button{font:inherit;color:inherit;background:#20333e;border:1px solid #55717b;border-radius:.55rem;padding:.6rem .8rem;cursor:pointer}button:hover:enabled,button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:2px}.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.3rem,1.5vw,1rem)}section{display:grid;grid-template-rows:subgrid;grid-row:span 7;gap:inherit;min-width:0;--color:#c9ef9d;--tile:#1b3431}section:nth-child(2){--color:#aee6f6;--tile:#193644}section:nth-child(3){--color:#ffcda7;--tile:#392e28}section:nth-child(4){--color:#e3c5ff;--tile:#342745}section h2{align-content:center;text-align:center;overflow-wrap:anywhere;border-top:3px solid var(--color);font-size:clamp(.8rem,2.5vw,1.3rem);margin:0;padding:.45rem .15rem;color:var(--color)}.tile{min-height:clamp(3rem,8vw,5rem);background:var(--tile);color:var(--color);padding:.2rem;font-size:clamp(1.3rem,5vw,2.35rem);font-weight:800}.tile:disabled{background:#20333e;color:#d0dddf;font-size:clamp(.75rem,2vw,1rem);cursor:default}dialog{width:min(92vw,42rem);max-height:88dvh;border:1px solid #55717b;border-radius:1rem;background:#101d25;color:#f1f6f5;padding:clamp(1rem,4vw,2rem)}dialog::backdrop{background:#02070cde}dialog h2{line-height:1.3;font-size:clamp(1.25rem,4vw,1.8rem)}#solution{background:#20333e;border-left:4px solid #cbefaa;padding:.8rem;margin:1rem 0}.primary{background:#cbefaa;color:#182518;font-weight:750}footer{margin-top:1.3rem}a{color:#aee6f6}
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101d25;color:#f1f6f5;font:1rem/1.5 system-ui,sans-serif}main{max-width:62rem;margin:auto;padding:clamp(.8rem,4vw,3rem)}header{border-bottom:1px solid #49616b;padding-bottom:1rem}h1{font-size:clamp(2.5rem,8vw,4.5rem);letter-spacing:-.055em;line-height:1.05;margin:.25rem 0 .7rem}p{margin:.35rem 0}.label{color:#cbefaa;font-weight:750;letter-spacing:.08em;text-transform:uppercase;font-size:.82rem}.toolbar,.actions{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap}.toolbar{justify-content:space-between;margin:1.1rem 0}button{font:inherit;color:inherit;background:#20333e;border:1px solid #55717b;border-radius:.55rem;padding:.6rem .8rem;cursor:pointer}button:hover:enabled,button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:2px}.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.3rem,1.5vw,1rem)}section{display:grid;grid-template-rows:subgrid;grid-row:span 7;gap:inherit;min-width:0;--color:#c9ef9d;--tile:#1b3431}section:nth-child(2){--color:#aee6f6;--tile:#193644}section:nth-child(3){--color:#ffcda7;--tile:#392e28}section:nth-child(4){--color:#e3c5ff;--tile:#342745}section h2{align-content:center;text-align:center;overflow-wrap:anywhere;border-top:3px solid var(--color);font-size:clamp(.8rem,2.5vw,1.3rem);margin:0;padding:.45rem .15rem;color:var(--color)}.tile{min-height:clamp(3rem,8vw,5rem);background:var(--tile);color:var(--color);padding:.2rem;font-size:clamp(1.3rem,5vw,2.35rem);font-weight:800}.tile:disabled{cursor:default;opacity:.65}.tile.used{background:#20333e;color:#d0dddf}.tile-state{font-size:.78rem;font-weight:650}.tile-state:not([hidden]){display:block}dialog{width:min(92vw,42rem);max-height:88dvh;border:1px solid #55717b;border-radius:1rem;background:#101d25;color:#f1f6f5;padding:clamp(1rem,4vw,2rem)}dialog::backdrop{background:#02070cde}dialog h2{line-height:1.3;font-size:clamp(1.25rem,4vw,1.8rem)}#solution{background:#20333e;border-left:4px solid #cbefaa;padding:.8rem;margin:1rem 0}.primary{background:#cbefaa;color:#182518;font-weight:750}footer{margin-top:1.3rem}a{color:#aee6f6}
 @media(max-width:580px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{min-height:3.1rem}}
 </style>
 <main>
 <header><p class="label">Matematikk 2P</p><h1>Mattequiz</h1>
-<p>Velg en poengrute. Svar muntlig eller regn p&#229; tavla f&#248;r du viser fasiten.</p>
+<p id="round-help"></p>
 <p>Rutene g&#229;r fra 100 til 600 poeng. De h&#248;yeste krever en kort utregning eller forklaring.</p></header>
-<div class="toolbar"><strong id="status" role="status"></strong><button id="restart">Start p&#229; nytt</button></div>
+<div class="toolbar"><strong id="status" role="status"></strong><button id="review" type="button">Fasitgjennomgang</button><button id="restart">Start p&#229; nytt</button></div>
 <div class="board" id="board" aria-label="Poengtavle"></div>
 <noscript>Sl&#229; p&#229; JavaScript i nettleseren for &#229; bruke quizen.</noscript>
 
@@ -19,10 +19,10 @@
 <dialog id="card" aria-labelledby="question">
 <p class="label" id="category"></p><h2 id="question"></h2>
 <div id="solution" hidden><strong>Forslag til svar</strong><p id="answer" tabindex="-1"></p></div>
-<div class="actions"><button id="show" class="primary" autofocus>Vis fasit</button><button id="correct" class="primary" hidden>Riktig - f&#229; poeng</button><button id="practice" hidden>&#216;v mer - 0 poeng</button><button id="back">Tilbake til tavla</button></div>
+<div class="actions"><button id="mark" class="primary" type="button">Marker som brukt</button><button id="back" type="button">Tilbake til tavla</button></div>
 </dialog>
 <dialog id="reset" aria-labelledby="resetTitle">
-<h2 id="resetTitle">Starte p&#229; nytt?</h2><p>Alle rutene &#229;pnes igjen, og poengsummen settes til null.</p>
+<h2 id="resetTitle">Starte p&#229; nytt?</h2><p>Alle poengrutene &#229;pnes for en ny runde.</p>
 <form method="dialog" class="actions"><button value="cancel" autofocus>Avbryt</button><button class="primary" value="reset">Start p&#229; nytt</button></form>
 </dialog>
 <script>
@@ -138,82 +138,86 @@ const board = get('board');
 const card = get('card');
 const reset = get('reset');
 const total = Object.values(topics).reduce((sum, cards) => sum + cards.length, 0);
-let score = 0;
-let count = 0;
-let active;
+const used = new Set();
+const tiles = [];
+let review = false;
+let activeTile;
 
-function updateStatus() {
-  get('status').textContent = (count === total ? 'Ferdig! \u00b7 ' : '') +
-    score + ' poeng \u00b7 ' + count + ' av ' + total + ' besvart';
-}
-
-function openCard(topic, points, [question, answer], tile) {
-  active = {tile, topic, points};
-  get('category').textContent = topic + ' \u00b7 ' + points + ' poeng';
-  get('question').textContent = question;
-  get('answer').textContent = answer;
-  get('solution').hidden = true;
-  get('show').hidden = false;
-  get('correct').hidden = true;
-  get('practice').hidden = true;
-  card.showModal();
-}
-
-function renderBoard() {
-  board.replaceChildren();
-  for (const [topic, cards] of Object.entries(topics)) {
-    const column = document.createElement('section');
-    const heading = document.createElement('h2');
-    heading.textContent = topic;
-    column.append(heading);
-    cards.forEach((data, index) => {
-      const tile = document.createElement('button');
-      const points = (index + 1) * 100;
-      tile.className = 'tile';
-      tile.textContent = points;
-      tile.setAttribute('aria-label', topic + ', ' + points + ' poeng');
-      tile.onclick = () => openCard(topic, points, data, tile);
-      column.append(tile);
-    });
-    board.append(column);
+function updateBoard() {
+  for (const {tile, value, topic, points} of tiles) {
+    const played = used.has(value);
+    tile.classList.toggle('used', played);
+    tile.disabled = review ? !played : played;
+    tile.querySelector('.tile-state').hidden = !played;
+    tile.setAttribute('aria-label', topic + ', ' + points + ' poeng' +
+      (played ? ', brukt' : '') + (review && played ? ', \u00e5pne fasit' : ''));
   }
-  updateStatus();
+  get('status').textContent = used.size + ' av ' + total + ' ruter brukt';
+  get('review').disabled = used.size === 0;
+  get('review').textContent = review ? 'Tilbake til oppgavene' : 'Fasitgjennomgang';
+  get('round-help').textContent = review
+    ? 'Fasitgjennomgang. Velg en brukt rute for \u00e5 vise svaret.'
+    : 'Velg en poengrute. Skriv svaret p\u00e5 papir, og marker ruta som brukt.';
 }
 
-function finish(correct) {
-  const {tile, topic, points} = active;
-  if (correct) score += points;
-  count += 1;
+function openCard(entry, [question, answer]) {
+  activeTile = entry;
+  get('category').textContent = entry.topic + ' \u00b7 ' + entry.points + ' poeng';
+  get('question').textContent = question;
+  get('answer').textContent = review ? answer : '';
+  get('solution').hidden = !review;
+  get('mark').hidden = review;
+  card.showModal();
+  get(review ? 'back' : 'mark').focus();
+}
+
+for (const [topic, cards] of Object.entries(topics)) {
+  const column = document.createElement('section');
+  const heading = document.createElement('h2');
+  heading.textContent = topic;
+  column.append(heading);
+  cards.forEach((data, index) => {
+    const tile = document.createElement('button');
+    const points = (index + 1) * 100;
+    const state = document.createElement('span');
+    state.className = 'tile-state';
+    state.textContent = 'Brukt';
+    tile.type = 'button';
+    tile.className = 'tile';
+    tile.textContent = points;
+    tile.append(state);
+    const entry = {tile, value: tiles.length, topic, points};
+    tiles.push(entry);
+    tile.onclick = () => openCard(entry, data);
+    column.append(tile);
+  });
+  board.append(column);
+}
+
+get('mark').onclick = () => {
+  used.add(activeTile.value);
   card.close();
-  tile.textContent = correct ? '\u2713 +' + points : '\u00d8v mer';
-  tile.setAttribute('aria-label', topic + ', ' + points + ' poeng, ' + tile.textContent);
-  tile.disabled = true;
-  (board.querySelector('button:not(:disabled)') || get('restart')).focus();
-  updateStatus();
-}
-
-get('show').onclick = () => {
-  get('show').hidden = true;
-  get('solution').hidden = false;
-  get('correct').hidden = false;
-  get('practice').hidden = false;
-  get('answer').focus();
+  updateBoard();
+  (board.querySelector('button:not(:disabled)') || get('review')).focus();
 };
-get('correct').onclick = () => finish(true);
-get('practice').onclick = () => finish(false);
 get('back').onclick = () => card.close();
+get('review').onclick = () => {
+  review = !review;
+  updateBoard();
+  (board.querySelector('button:not(:disabled)') || get('review')).focus();
+};
 get('restart').onclick = () => {
   reset.returnValue = '';
   reset.showModal();
 };
 reset.onclose = () => {
   if (reset.returnValue === 'reset') {
-    score = 0;
-    count = 0;
-    renderBoard();
+    used.clear();
+    review = false;
+    updateBoard();
     board.querySelector('button').focus();
   }
 };
-renderBoard();
+updateBoard();
 </script>
 </html>
