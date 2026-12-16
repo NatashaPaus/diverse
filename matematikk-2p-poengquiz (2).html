@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="nb">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matematikk 2P &#8211; poengquiz</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101d25;color:#f1f6f5;font:1rem/1.5 system-ui,sans-serif}main{max-width:62rem;margin:auto;padding:clamp(.8rem,4vw,3rem)}header{border-bottom:1px solid #49616b;padding-bottom:1rem}h1{font-size:clamp(2.5rem,8vw,4.5rem);letter-spacing:-.055em;line-height:1.05;margin:.25rem 0 .7rem}p{margin:.35rem 0}.label{color:#cbefaa;font-weight:750;letter-spacing:.08em;text-transform:uppercase;font-size:.82rem}.toolbar,.actions{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap}.toolbar{justify-content:space-between;margin:1.1rem 0}button{font:inherit;color:inherit;background:#20333e;border:1px solid #55717b;border-radius:.55rem;padding:.6rem .8rem;cursor:pointer}button:hover:enabled,button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:2px}.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.3rem,1.5vw,1rem)}section{display:grid;grid-template-rows:subgrid;grid-row:span 7;gap:inherit;min-width:0;--color:#c9ef9d;--tile:#1b3431}section:nth-child(2){--color:#aee6f6;--tile:#193644}section:nth-child(3){--color:#ffcda7;--tile:#392e28}section:nth-child(4){--color:#e3c5ff;--tile:#342745}section h2{align-content:center;text-align:center;overflow-wrap:anywhere;border-top:3px solid var(--color);font-size:clamp(.8rem,2.5vw,1.3rem);margin:0;padding:.45rem .15rem;color:var(--color)}.tile{min-height:clamp(3rem,8vw,5rem);background:var(--tile);color:var(--color);padding:.2rem;font-size:clamp(1.3rem,5vw,2.35rem);font-weight:800}.tile:disabled{cursor:default;opacity:.65}.tile.used{background:#20333e;color:#d0dddf}.tile-state{font-size:.78rem;font-weight:650}.tile-state:not([hidden]){display:block}dialog{width:min(92vw,42rem);max-height:88dvh;border:1px solid #55717b;border-radius:1rem;background:#101d25;color:#f1f6f5;padding:clamp(1rem,4vw,2rem)}dialog::backdrop{background:#02070cde}dialog h2{line-height:1.3;font-size:clamp(1.25rem,4vw,1.8rem)}#solution{background:#20333e;border-left:4px solid #cbefaa;padding:.8rem;margin:1rem 0}.primary{background:#cbefaa;color:#182518;font-weight:750}footer{margin-top:1.3rem}a{color:#aee6f6}
+@media(max-width:580px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{min-height:3.1rem}}
+</style>
+<main>
+<header><p class="label">Matematikk 2P</p><h1>Mattequiz</h1>
+<p id="round-help"></p>
+<p>Rutene g&#229;r fra 100 til 600 poeng. De h&#248;yeste krever en kort utregning eller forklaring.</p></header>
+<div class="toolbar"><strong id="status" role="status"></strong><button id="review" type="button">Fasitgjennomgang</button><button id="restart">Start p&#229; nytt</button></div>
+<div class="board" id="board" aria-label="Poengtavle"></div>
+<noscript>Sl&#229; p&#229; JavaScript i nettleseren for &#229; bruke quizen.</noscript>
+
+</main>
+<dialog id="card" aria-labelledby="question">
+<p class="label" id="category"></p><h2 id="question"></h2>
+<div id="solution" hidden><strong>Forslag til svar</strong><p id="answer" tabindex="-1"></p></div>
+<div class="actions"><button id="mark" class="primary" type="button">Marker som brukt</button><button id="back" type="button">Tilbake til tavla</button></div>
+</dialog>
+<dialog id="reset" aria-labelledby="resetTitle">
+<h2 id="resetTitle">Starte p&#229; nytt?</h2><p>Alle poengrutene &#229;pnes for en ny runde.</p>
+<form method="dialog" class="actions"><button value="cancel" autofocus>Avbryt</button><button class="primary" value="reset">Start p&#229; nytt</button></form>
+</dialog>
+<script>
+const topics = {
+  "Prosent og vekst": [
+    [
+      "Hva er 10 % av 350 kr?",
+      "35 kr. Del 350 p\u00e5 10."
+    ],
+    [
+      "En jakke til 500 kr settes ned med 20 %. Hva blir den nye prisen?",
+      "Rabatten er 100 kr. Ny pris er 400 kr."
+    ],
+    [
+      "En andel \u00f8ker fra 20 % til 25 %. Hvor mange prosentpoeng \u00f8ker den?",
+      "5 prosentpoeng, fordi 25 \u2212 20 = 5."
+    ],
+    [
+      "En andel \u00f8ker fra 20 % til 30 %. Hvor mange prosent \u00f8ker andelen?",
+      "\u00d8kningen er 10 prosentpoeng. Relativ \u00f8kning er 10/20 = 0,50, alts\u00e5 50 %."
+    ],
+    [
+      "Et medlemstall starter p\u00e5 200 og \u00f8ker med 5 % hvert \u00e5r. Sett opp et uttrykk for medlemstallet etter tre \u00e5r.",
+      "200 \u00b7 1,05\u00b3. Vekstfaktoren 1,05 brukes \u00e9n gang per \u00e5r."
+    ],
+    [
+      "En sykkel koster 800 kr etter 20 % rabatt. Hva kostet den f\u00f8r rabatten?",
+      "800 kr er 80 % av f\u00f8rprisen. F\u00f8rprisen var 800/0,80 = 1 000 kr."
+    ]
+  ],
+  "Statistikk": [
+    [
+      "Finn typetallet blant 2, 3, 3, 4 og 8.",
+      "3. Det forekommer oftest."
+    ],
+    [
+      "Finn medianen blant 9, 2, 7, 4 og 3.",
+      "Sorter tallene: 2, 3, 4, 7, 9. Det midterste er 4."
+    ],
+    [
+      "Fire elever f\u00e5r 4, 6, 8 og 10 poeng. Finn gjennomsnittet og variasjonsbredden.",
+      "Gjennomsnitt: (4 + 6 + 8 + 10)/4 = 7. Variasjonsbredde: 10 \u2212 4 = 6."
+    ],
+    [
+      "Tre elever har ingen s\u00f8sken, fem har ett, og fire har to. Hva er den kumulative frekvensen for ett s\u00f8sken?",
+      "3 + 5 = 8. \u00c5tte elever har h\u00f8yst ett s\u00f8sken."
+    ],
+    [
+      "To klasser har samme gjennomsnitt. Klasse A har standardavvik 2 og klasse B har standardavvik 5. Hvilken klasse har jevnest resultater?",
+      "Klasse A. Et lavere standardavvik betyr at resultatene ligger tettere rundt gjennomsnittet."
+    ],
+    [
+      "En s\u00f8yle i et histogram dekker intervallet fra 10 til 20 minutter. H\u00f8yden er 2 elever per minutt. Hvor mange elever er i intervallet?",
+      "20 elever. Frekvensen er arealet av s\u00f8ylen: 10 min \u00b7 2 elever/min = 20 elever."
+    ]
+  ],
+  "Likninger og ulikheter": [
+    [
+      "L\u00f8s x + 7 = 12.",
+      "x = 5. Trekk fra 7 p\u00e5 begge sider."
+    ],
+    [
+      "L\u00f8s 3x = 18.",
+      "x = 6. Del begge sider p\u00e5 3."
+    ],
+    [
+      "L\u00f8s 2x + 4 = 14.",
+      "2x = 10, s\u00e5 x = 5."
+    ],
+    [
+      "L\u00f8s 3x + 2 = x + 10.",
+      "Trekk fra x og 2 p\u00e5 begge sider. Da f\u00e5r du 2x = 8, s\u00e5 x = 4."
+    ],
+    [
+      "L\u00f8s \u22122x > 6.",
+      "Del p\u00e5 \u22122 og snu ulikhetstegnet. Da f\u00e5r du x < \u22123."
+    ],
+    [
+      "En bolle koster 10 kr mer enn en juice. Sammen koster de 50 kr. Hva koster hver av dem?",
+      "La x v\u00e6re prisen p\u00e5 juice. Da er x + (x + 10) = 50, s\u00e5 x = 20. Juicen koster 20 kr og bollen 30 kr."
+    ]
+  ],
+  "Grafer og modeller": [
+    [
+      "En graf g\u00e5r gjennom punktet (3, 8). Hva er y-verdien n\u00e5r x = 3?",
+      "y = 8."
+    ],
+    [
+      "En graf skj\u00e6rer x-aksen ved x = \u22122 og x = 4. Hva er nullpunktene oppgitt som x-verdier?",
+      "x = \u22122 og x = 4. I begge punktene er y = 0."
+    ],
+    [
+      "Leie av en sparkesykkel koster P(t) = 10 + 2t kroner, der t er antall minutter. Hva betyr 10 og 2?",
+      "10 kr er startprisen, og 2 kr er prisen per minutt."
+    ],
+    [
+      "Grafene til f og g krysser hverandre i (4, 9). Hva er l\u00f8sningen p\u00e5 f(x) = g(x)?",
+      "x = 4. Den felles funksjonsverdien er 9."
+    ],
+    [
+      "En parabel skj\u00e6rer x-aksen ved x = 1 og x = 5 og vender oppover. For hvilke x-verdier ligger grafen under x-aksen?",
+      "Mellom nullpunktene, alts\u00e5 1 < x < 5."
+    ],
+    [
+      "To utleiere bruker A(t) = 20 + 4t og B(t) = 40 + 2t. Prisen er i kroner og t er minutter. N\u00e5r er prisen den samme?",
+      "Sett 20 + 4t = 40 + 2t. Da er 2t = 20, s\u00e5 prisene er like etter 10 minutter. Begge koster da 60 kr."
+    ]
+  ]
+};
+
+const get = id => document.getElementById(id);
+const board = get('board');
+const card = get('card');
+const reset = get('reset');
+const total = Object.values(topics).reduce((sum, cards) => sum + cards.length, 0);
+const used = new Set();
+const tiles = [];
+let review = false;
+let activeTile;
+
+function updateBoard() {
+  for (const {tile, value, topic, points} of tiles) {
+    const played = used.has(value);
+    tile.classList.toggle('used', played);
+    tile.disabled = review ? !played : played;
+    tile.querySelector('.tile-state').hidden = !played;
+    tile.setAttribute('aria-label', topic + ', ' + points + ' poeng' +
+      (played ? ', brukt' : '') + (review && played ? ', \u00e5pne fasit' : ''));
+  }
+  get('status').textContent = used.size + ' av ' + total + ' ruter brukt';
+  get('review').disabled = used.size === 0;
+  get('review').textContent = review ? 'Tilbake til oppgavene' : 'Fasitgjennomgang';
+  get('round-help').textContent = review
+    ? 'Fasitgjennomgang. Velg en brukt rute for \u00e5 vise svaret.'
+    : 'Velg en poengrute. Skriv svaret p\u00e5 papir, og marker ruta som brukt.';
+}
+
+function openCard(entry, [question, answer]) {
+  activeTile = entry;
+  get('category').textContent = entry.topic + ' \u00b7 ' + entry.points + ' poeng';
+  get('question').textContent = question;
+  get('answer').textContent = review ? answer : '';
+  get('solution').hidden = !review;
+  get('mark').hidden = review;
+  card.showModal();
+  get(review ? 'back' : 'mark').focus();
+}
+
+for (const [topic, cards] of Object.entries(topics)) {
+  const column = document.createElement('section');
+  const heading = document.createElement('h2');
+  heading.textContent = topic;
+  column.append(heading);
+  cards.forEach((data, index) => {
+    const tile = document.createElement('button');
+    const points = (index + 1) * 100;
+    const state = document.createElement('span');
+    state.className = 'tile-state';
+    state.textContent = 'Brukt';
+    tile.type = 'button';
+    tile.className = 'tile';
+    tile.textContent = points;
+    tile.append(state);
+    const entry = {tile, value: tiles.length, topic, points};
+    tiles.push(entry);
+    tile.onclick = () => openCard(entry, data);
+    column.append(tile);
+  });
+  board.append(column);
+}
+
+get('mark').onclick = () => {
+  used.add(activeTile.value);
+  card.close();
+  updateBoard();
+  (board.querySelector('button:not(:disabled)') || get('review')).focus();
+};
+get('back').onclick = () => card.close();
+get('review').onclick = () => {
+  review = !review;
+  updateBoard();
+  (board.querySelector('button:not(:disabled)') || get('review')).focus();
+};
+get('restart').onclick = () => {
+  reset.returnValue = '';
+  reset.showModal();
+};
+reset.onclose = () => {
+  if (reset.returnValue === 'reset') {
+    used.clear();
+    review = false;
+    updateBoard();
+    board.querySelector('button').focus();
+  }
+};
+updateBoard();
+</script>
+</html>
