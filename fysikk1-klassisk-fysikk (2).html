@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="nb">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fysikk 1 &#8211; klassisk fysikk</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101d25;color:#f1f6f5;font:1rem/1.5 system-ui,sans-serif}main{max-width:62rem;margin:auto;padding:clamp(.8rem,4vw,3rem)}header{border-bottom:1px solid #49616b;padding-bottom:1rem}h1{font-size:clamp(2.5rem,8vw,4.5rem);letter-spacing:-.055em;line-height:1.05;margin:.25rem 0 .7rem}p{margin:.35rem 0}.label{color:#cbefaa;font-weight:750;letter-spacing:.08em;text-transform:uppercase;font-size:.82rem}.toolbar,.actions{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap}.toolbar{justify-content:space-between;margin:1.1rem 0}button{font:inherit;color:inherit;background:#20333e;border:1px solid #55717b;border-radius:.55rem;padding:.6rem .8rem;cursor:pointer}button:hover:enabled,button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:2px}.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.3rem,1.5vw,1rem)}section{display:grid;grid-template-rows:subgrid;grid-row:span 7;gap:inherit;min-width:0;--color:#c9ef9d;--tile:#1b3431}section:nth-child(2){--color:#aee6f6;--tile:#193644}section:nth-child(3){--color:#ffcda7;--tile:#392e28}section:nth-child(4){--color:#e3c5ff;--tile:#342745}section h2{align-content:center;text-align:center;overflow-wrap:anywhere;border-top:3px solid var(--color);font-size:clamp(.8rem,2.5vw,1.3rem);margin:0;padding:.45rem .15rem;color:var(--color)}.tile{min-height:clamp(3rem,8vw,5rem);background:var(--tile);color:var(--color);padding:.2rem;font-size:clamp(1.3rem,5vw,2.35rem);font-weight:800}.tile:disabled{cursor:default;opacity:.65}.tile.used{background:#20333e;color:#d0dddf}.tile-state{font-size:.78rem;font-weight:650}.tile-state:not([hidden]){display:block}dialog{width:min(92vw,42rem);max-height:88dvh;border:1px solid #55717b;border-radius:1rem;background:#101d25;color:#f1f6f5;padding:clamp(1rem,4vw,2rem)}dialog::backdrop{background:#02070cde}dialog h2{line-height:1.3;font-size:clamp(1.25rem,4vw,1.8rem)}#solution{background:#20333e;border-left:4px solid #cbefaa;padding:.8rem;margin:1rem 0}.primary{background:#cbefaa;color:#182518;font-weight:750}footer{margin-top:1.3rem}a{color:#aee6f6}
+@media(max-width:580px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{min-height:3.1rem}}
+</style>
+<main>
+<header><p class="label">Fysikk 1</p><h1>Klassisk fysikk</h1>
+<p id="round-help"></p>
+<p>Oppgavene g&#229;r fra 100 til 600 poeng. Bruk g = 10 m/s&#178; der du trenger tyngdeakselerasjonen.</p></header>
+<div class="toolbar"><strong id="status" role="status"></strong><button id="review" type="button">Fasitgjennomgang</button><button id="restart">Start p&#229; nytt</button></div>
+<div class="board" id="board" aria-label="Poengtavle"></div>
+<noscript>Sl&#229; p&#229; JavaScript i nettleseren for &#229; bruke quizen.</noscript>
+
+</main>
+<dialog id="card" aria-labelledby="question">
+<p class="label" id="category"></p><h2 id="question"></h2>
+<div id="solution" hidden><strong>Forslag til svar</strong><p id="answer" tabindex="-1"></p></div>
+<div class="actions"><button id="mark" class="primary" type="button">Marker som brukt</button><button id="back" type="button">Tilbake til tavla</button></div>
+</dialog>
+<dialog id="reset" aria-labelledby="resetTitle">
+<h2 id="resetTitle">Starte p&#229; nytt?</h2><p>Alle poengrutene &#229;pnes for en ny runde.</p>
+<form method="dialog" class="actions"><button value="cancel" autofocus>Avbryt</button><button class="primary" value="reset">Start p&#229; nytt</button></form>
+</dialog>
+<script>
+const topics = {
+  "Rettlinjet bevegelse": [
+    [
+      "En sykkel kj\u00f8rer i 36 km/h. Hva er farten i m/s?",
+      "10 m/s. Del 36 p\u00e5 3,6."
+    ],
+    [
+      "Du g\u00e5r fra x = 2 m til x = 9 m og tilbake til x = 5 m. Hva er forflytningen, og hvor langt har du g\u00e5tt?",
+      "Forflytningen er +3 m. Tilbakelagt strekning er 7 m + 4 m = 11 m."
+    ],
+    [
+      "En vogn \u00f8ker hastigheten jevnt fra 2 m/s til 8 m/s p\u00e5 3 s. Hva er akselerasjonen?",
+      "a = \u0394v/\u0394t = (8 \u2212 2)/3 = 2 m/s\u00b2 i positiv retning."
+    ],
+    [
+      "En v\u2013t-graf er en rett linje fra 12 m/s ved 0 s til 4 m/s ved 4 s. Finn forflytningen ved hjelp av grafen.",
+      "Arealet under grafen er et trapes: (12 + 4)/2 \u00b7 4 = 32 m i positiv retning."
+    ],
+    [
+      "En stein slippes fra ro. Hvor langt faller den i l\u00f8pet av det andre sekundet? Se bort fra luftmotstand.",
+      "Fra t = 1 s til t = 2 s: \u0394s = \u00bdg(2\u00b2 \u2212 1\u00b2) = 15 m nedover."
+    ],
+    [
+      "En ball kastes rett opp med 10 m/s fra en plattform 15 m over bakken. Hva er hastigheten idet den treffer bakken? Se bort fra luftmotstand.",
+      "Velg opp som positiv retning. v\u00b2 = v\u2080\u00b2 + 2a\u0394y = 10\u00b2 + 2 \u00b7 (\u221210) \u00b7 (\u221215) = 400 m\u00b2/s\u00b2. Ballen er p\u00e5 vei ned, s\u00e5 v = \u221220 m/s."
+    ]
+  ],
+  "Krefter": [
+    [
+      "En kasse trekkes bortover med konstant hastighet. Hvor stor er summen av kreftene p\u00e5 kassen?",
+      "0 N. Konstant hastighet gir null akselerasjon."
+    ],
+    [
+      "Et bord virker med en normalkraft oppover p\u00e5 en bok. Hva er motkraften if\u00f8lge Newtons tredje lov?",
+      "Normalkraften fra boka p\u00e5 bordet, som virker nedover. Kraft og motkraft virker p\u00e5 hver sin gjenstand."
+    ],
+    [
+      "En kasse p\u00e5 4,0 kg trekkes mot h\u00f8yre med 18 N. Friksjonen er 6,0 N. Finn akselerasjonen.",
+      "\u03a3F = 18 \u2212 6,0 = 12 N mot h\u00f8yre. a = \u03a3F/m = 3,0 m/s\u00b2 mot h\u00f8yre."
+    ],
+    [
+      "En kasse p\u00e5 8,0 kg trekkes vannrett med konstant fart. Trekkraften er 24 N. Finn glidefriksjonstallet.",
+      "Glidefriksjonen er 24 N. Normalkraften er mg = 80 N. \u03bc = 24/80 = 0,30."
+    ],
+    [
+      "En muffinsform faller med terminalfart. Hva skjer med akselerasjonen rett etter at du legger en ekstra form oppi, hvis farten og luftmotstanden i det \u00f8yeblikket er uendret?",
+      "Den samlede tyngden \u00f8ker. Luftmotstanden balanserte den gamle tyngden, s\u00e5 netto kraft og akselerasjon blir rettet nedover."
+    ],
+    [
+      "To lodd p\u00e5 1,0 kg og 3,0 kg henger i hver sin ende av en lett, stram snor over en lett, friksjonsfri trinse. Finn akselerasjonen og snorkraften.",
+      "For systemet gir tyngdeforskjellen (3,0 \u2212 1,0)g = 20 N. a = 20/4,0 = 5,0 m/s\u00b2, med det tunge loddet ned. For det lette loddet er S \u2212 10 N = 1,0 kg \u00b7 5,0 m/s\u00b2, s\u00e5 S = 15 N."
+    ]
+  ],
+  "Mekanisk energi": [
+    [
+      "Hva skjer med den kinetiske energien n\u00e5r farten dobles og massen er den samme?",
+      "Den blir fire ganger s\u00e5 stor, fordi E\u2096 = \u00bdmv\u00b2."
+    ],
+    [
+      "En sekk p\u00e5 5,0 kg l\u00f8ftes 2,0 m. Hvor mye \u00f8ker den potensielle energien?",
+      "\u0394E\u209a = mg\u0394h = 5,0 \u00b7 10 \u00b7 2,0 = 100 J."
+    ],
+    [
+      "Du trekker en kasse 4,0 m vannrett med en kraft p\u00e5 50 N som danner 60\u00b0 med bevegelsesretningen. Hvor stort arbeid gj\u00f8r trekkraften?",
+      "W = Fs cos 60\u00b0 = 50 \u00b7 4,0 \u00b7 0,50 = 100 J."
+    ],
+    [
+      "En kloss slippes fra ro og glir ned en friksjonsfri renne. H\u00f8ydeforskjellen er 1,8 m. Hva er farten nederst?",
+      "mgh = \u00bdmv\u00b2 gir v = \u221a(2gh) = \u221a36 = 6,0 m/s."
+    ],
+    [
+      "En motor trekker en kasse vannrett med 40 N i fartsretningen. Farten er 0,50 m/s. Motoren bruker 50 W elektrisk effekt. Hva er virkningsgraden?",
+      "Nyttig effekt er Fv = 40 \u00b7 0,50 = 20 W. Virkningsgraden er 20/50 = 40 %."
+    ],
+    [
+      "En kloss p\u00e5 2,0 kg starter fra ro og glir 5,0 m ned en rampe. Den synker 1,5 m i h\u00f8yde og ender med farten 4,0 m/s. Finn arbeidet friksjonen gj\u00f8r og st\u00f8rrelsen p\u00e5 den gjennomsnittlige friksjonskraften. Se bort fra luftmotstand.",
+      "Stillingsenergien minker med 30 J, og kinetisk energi \u00f8ker med 16 J. Friksjonsarbeidet er 16 \u2212 30 = \u221214 J. Gjennomsnittlig friksjonskraft er 14 J / 5,0 m = 2,8 N."
+    ]
+  ],
+  "Bevegelsesmengde": [
+    [
+      "En vogn p\u00e5 2,0 kg har fart 3,0 m/s mot venstre. Hva er bevegelsesmengden?",
+      "p = mv = 6,0 kg\u00b7m/s mot venstre. Med h\u00f8yre som positiv retning er p = \u22126,0 kg\u00b7m/s."
+    ],
+    [
+      "En lett og en tung vogn st\u00f8ter sammen. Hvilken f\u00e5r st\u00f8rst impuls fra den andre?",
+      "Impulsene er like store og motsatt rettet. Kreftene er et kraft\u2013motkraft-par og virker like lenge."
+    ],
+    [
+      "En ball p\u00e5 0,20 kg kommer mot en vegg med 5,0 m/s og spretter tilbake med 3,0 m/s. Hva er impulsen p\u00e5 ballen?",
+      "Velg retningen inn mot veggen som positiv. I = \u0394p = 0,20 \u00b7 (\u22123,0 \u2212 5,0) = \u22121,6 N\u00b7s, alts\u00e5 1,6 N\u00b7s bort fra veggen."
+    ],
+    [
+      "En vogn p\u00e5 1,0 kg med fart 6,0 m/s treffer en stillest\u00e5ende vogn p\u00e5 2,0 kg. De hekter seg sammen. Finn fellesfarten. Se bort fra ytre impuls.",
+      "p f\u00f8r = 1,0 \u00b7 6,0 = 6,0 kg\u00b7m/s. Fellesfarten blir 6,0/3,0 = 2,0 m/s i den f\u00f8rste vognas opprinnelige retning."
+    ],
+    [
+      "To like tunge vogner st\u00f8ter sammen. Den ene st\u00e5r f\u00f8rst i ro. Vognene hekter seg sammen, og ytre impuls er neglisjerbar. Hvor stor prosentandel av den opprinnelige kinetiske energien omdannes?",
+      "Fellesfarten blir v/2 ved bevaring av bevegelsesmengde. Etter st\u00f8tet har dobbelt s\u00e5 stor masse halvparten av farten, s\u00e5 E\u2096 er 2 \u00b7 (\u00bd)\u00b2 = \u00bd av den opprinnelige. 50 % omdannes."
+    ],
+    [
+      "En vogn p\u00e5 1,0 kg kj\u00f8rer mot h\u00f8yre med 6,0 m/s og treffer en vogn p\u00e5 2,0 kg i ro. Den lette vogna spretter tilbake med 2,0 m/s. Finn hastigheten til den tunge vogna og avgj\u00f8r om st\u00f8tet er elastisk. Se bort fra ytre impuls.",
+      "Med h\u00f8yre positivt: 1,0 \u00b7 6,0 = 1,0 \u00b7 (\u22122,0) + 2,0 \u00b7 v, s\u00e5 v = 4,0 m/s mot h\u00f8yre. E\u2096 f\u00f8r = 18 J. E\u2096 etter = 2 J + 16 J = 18 J. St\u00f8tet er elastisk."
+    ]
+  ]
+};
+
+const get = id => document.getElementById(id);
+const board = get('board');
+const card = get('card');
+const reset = get('reset');
+const total = Object.values(topics).reduce((sum, cards) => sum + cards.length, 0);
+const used = new Set();
+const tiles = [];
+let review = false;
+let activeTile;
+
+function updateBoard() {
+  for (const {tile, value, topic, points} of tiles) {
+    const played = used.has(value);
+    tile.classList.toggle('used', played);
+    tile.disabled = review ? !played : played;
+    tile.querySelector('.tile-state').hidden = !played;
+    tile.setAttribute('aria-label', topic + ', ' + points + ' poeng' +
+      (played ? ', brukt' : '') + (review && played ? ', \u00e5pne fasit' : ''));
+  }
+  get('status').textContent = used.size + ' av ' + total + ' ruter brukt';
+  get('review').disabled = used.size === 0;
+  get('review').textContent = review ? 'Tilbake til oppgavene' : 'Fasitgjennomgang';
+  get('round-help').textContent = review
+    ? 'Fasitgjennomgang. Velg en brukt rute for \u00e5 vise svaret.'
+    : 'Velg en poengrute. Skriv svaret p\u00e5 papir, og marker ruta som brukt.';
+}
+
+function openCard(entry, [question, answer]) {
+  activeTile = entry;
+  get('category').textContent = entry.topic + ' \u00b7 ' + entry.points + ' poeng';
+  get('question').textContent = question;
+  get('answer').textContent = review ? answer : '';
+  get('solution').hidden = !review;
+  get('mark').hidden = review;
+  card.showModal();
+  get(review ? 'back' : 'mark').focus();
+}
+
+for (const [topic, cards] of Object.entries(topics)) {
+  const column = document.createElement('section');
+  const heading = document.createElement('h2');
+  heading.textContent = topic;
+  column.append(heading);
+  cards.forEach((data, index) => {
+    const tile = document.createElement('button');
+    const points = (index + 1) * 100;
+    const state = document.createElement('span');
+    state.className = 'tile-state';
+    state.textContent = 'Brukt';
+    tile.type = 'button';
+    tile.className = 'tile';
+    tile.textContent = points;
+    tile.append(state);
+    const entry = {tile, value: tiles.length, topic, points};
+    tiles.push(entry);
+    tile.onclick = () => openCard(entry, data);
+    column.append(tile);
+  });
+  board.append(column);
+}
+
+get('mark').onclick = () => {
+  used.add(activeTile.value);
+  card.close();
+  updateBoard();
+  (board.querySelector('button:not(:disabled)') || get('review')).focus();
+};
+get('back').onclick = () => card.close();
+get('review').onclick = () => {
+  review = !review;
+  updateBoard();
+  (board.querySelector('button:not(:disabled)') || get('review')).focus();
+};
+get('restart').onclick = () => {
+  reset.returnValue = '';
+  reset.showModal();
+};
+reset.onclose = () => {
+  if (reset.returnValue === 'reset') {
+    used.clear();
+    review = false;
+    updateBoard();
+    board.querySelector('button').focus();
+  }
+};
+updateBoard();
+</script>
+</html>
